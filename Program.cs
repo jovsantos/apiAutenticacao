@@ -1,9 +1,12 @@
 
 using apiAutenticacao.Data;
 using apiAutenticacao.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using System.Text;
 
 namespace apiAutenticacao
 {
@@ -13,12 +16,35 @@ namespace apiAutenticacao
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddScoped<TokenService>();
+
 
             builder.Services.AddScoped<AuthService>();
             builder.Services.AddScoped<UsuarioService>();
             builder.Services.AddScoped<EnderecoService>();
             builder.Services.AddScoped<HttpClient>();
 
+            //Configuramos a autenticação usando JWT
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
+                AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+
+                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                        ValidAudience = builder.Configuration["Jwt:Audience"],
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
+                    };
+                });
+
+
+            // Adicionamos o serviço de autorização para proteger as rotas da API
+            builder.Services.AddAuthorization();
 
             builder.Services.AddControllers();
 
@@ -38,6 +64,8 @@ namespace apiAutenticacao
             }
 
             app.UseHttpsRedirection();
+            //UseAuthentication() adiciona o middleware de autenticação e autenticação e autorização na 
+            //pipeline de processamento de requisições.
 
             app.UseAuthorization();
 

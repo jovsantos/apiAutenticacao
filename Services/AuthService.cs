@@ -12,13 +12,14 @@ namespace apiAutenticacao.Services
     {
 
         private readonly AppDbContext _context;
+        private readonly TokenService _tokenService;
 
 
-        public AuthService(AppDbContext context)
+        public AuthService(AppDbContext context, TokenService tokenService)
         {
 
             _context = context;
-
+            _tokenService = tokenService;
         }
 
 
@@ -35,8 +36,13 @@ namespace apiAutenticacao.Services
 
 
                 if (isValidPassword)
+
+                   
                 {
-                    return new ResponseLogin
+                    string token = _tokenService.GenerateToken(usuarioEncontrado);
+
+
+                    return new ResponseLogin 
                     {
 
                         Erro = false,
@@ -48,7 +54,8 @@ namespace apiAutenticacao.Services
                             Nome = usuarioEncontrado.Nome,
                             Email = usuarioEncontrado.Email
 
-                        }
+                        },
+                        Token = token
 
                     };
 

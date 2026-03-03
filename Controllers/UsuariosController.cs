@@ -3,6 +3,7 @@ using apiAutenticacao.Models;
 using apiAutenticacao.Models.DTO;
 using apiAutenticacao.Models.Response;
 using apiAutenticacao.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +34,7 @@ namespace apiAutenticacao.Controllers
             return Ok(usuarios);
 
         }
-
+        [Authorize]
         [HttpPost("cadastrar")]
         public async Task<IActionResult> CadastrarUsuarioAsync([FromBody] CadastroUsuarioDTO dadosUsuario)
         {

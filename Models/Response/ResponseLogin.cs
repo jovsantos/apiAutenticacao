@@ -9,5 +9,8 @@ namespace apiAutenticacao.Models.Response
 
         }
 
+        public string Token { get; set; }
+
+
     }
 }
